@@ -22,7 +22,7 @@ Included: a 38-command profile for **Ready or Not** (teams, stack up, breach and
 
 ## Install
 
-1. Download `Saystroke.zip` from [Releases](https://github.com/vvelc/saystroke/releases), unzip it and move **Saystroke** to Applications.
+1. Download the `.dmg` from [Releases](https://github.com/vvelc/saystroke/releases), open it and drag **Saystroke** into Applications.
 2. Open it. The app isn't notarized yet, so the first time macOS says it can't verify it: click **Done**, then go to System Settings → Privacy & Security, scroll down and click **Open Anyway**. A short setup asks for three permissions, one at a time:
    - **Microphone**, to hear you.
    - **Speech recognition**, to turn what you say into text, on the device.

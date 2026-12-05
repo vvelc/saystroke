@@ -23,13 +23,13 @@ Included: a 38-command profile for **Ready or Not** (teams, stack up, breach and
 ## Install
 
 1. Download `Saystroke.zip` from [Releases](https://github.com/vvelc/saystroke/releases), unzip it and move **Saystroke** to Applications.
-2. Open it. A short setup asks for three permissions, one at a time:
+2. Open it. The app isn't notarized yet, so the first time macOS says it can't verify it: click **Done**, then go to System Settings → Privacy & Security, scroll down and click **Open Anyway**. A short setup asks for three permissions, one at a time:
    - **Microphone**, to hear you.
    - **Speech recognition**, to turn what you say into text, on the device.
    - **Accessibility**, so it can press keys and click in the game. macOS needs this for any app that sends keystrokes.
 3. Open your game and talk. The menu bar icon shows when it's listening.
 
-Requires macOS 14 or later.
+Requires macOS 14 or later on Apple silicon (build from source for Intel).
 
 ### Build from source
 

@@ -125,8 +125,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(modeItem)
         item(L("Test mode (act in any app)"), #selector(toggleTest), on: engine.settings.testMode)
         menu.addItem(.separator())
-        item(L("Profiles…"), #selector(openProfiles), key: ",")
+        item(L("Profiles…"), #selector(openProfiles))
         item(L("Community profiles…"), #selector(openCatalog))
+        item(L("Settings…"), #selector(openSettings), key: ",")
         if !Engine.allPermissions { item(L("Finish setup (permissions)…"), #selector(openOnboarding)) }
         item(L("Open log"), #selector(openLog))
         menu.addItem(.separator())

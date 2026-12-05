@@ -6,7 +6,9 @@
 Say “red team, stack up” and Saystroke presses the keys for you.<br>
 Free and open source. A VoiceAttack alternative for macOS.</p>
 
-<!-- TODO: demo GIF -->
+<p align="center"><img src="docs/ui-tour.gif" width="720" alt="Saystroke: a game profile with its voice commands, and the settings"></p>
+
+<!-- TODO: gameplay GIF (say “red team, stack up” in Ready or Not) -->
 
 ## What it does
 

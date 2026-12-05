@@ -1,0 +1,13 @@
+{
+  "profiles": [
+    {
+      "id": "ready-or-not",
+      "name": "Ready or Not",
+      "author": "vvelc",
+      "description": "SWAT team orders: teams, stack up, breach and clear, deploy, restrain. Menu numbers from the AVCS4 reference; the Open… submenu is assumed.",
+      "file": "ready-or-not.json",
+      "locale": "en-US",
+      "commands": 38
+    }
+  ]
+}

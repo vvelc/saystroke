@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Saystroke escucha el micrófono para reconocer tus comandos de voz en los juegos.";
+"NSSpeechRecognitionUsageDescription" = "Saystroke usa el reconocimiento de voz en el equipo para convertir tus comandos en pulsaciones de teclas.";

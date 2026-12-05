@@ -1,0 +1,19 @@
+name: Build
+
+on:
+  pull_request:
+    paths: ["Sources/**", "Package.swift"]
+  push:
+    branches: [main]
+    paths: ["Sources/**", "Package.swift"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build -c release

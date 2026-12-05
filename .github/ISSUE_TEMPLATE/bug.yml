@@ -1,0 +1,21 @@
+name: Something doesn't work
+description: A command doesn't fire, the wrong key is pressed, a permission problem…
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Mac, macOS version, game and how you run it
+      placeholder: MacBook Pro M2, macOS 26.2, Ready or Not in CrossOver 26
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Menu bar icon → Open log. Paste the last lines.
+      render: text

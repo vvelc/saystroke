@@ -1,0 +1,44 @@
+name: Share a game profile
+description: Submit your voice commands for a game so others can install them from the app.
+title: "Profile: "
+labels: ["profile"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing! In Saystroke, right-click your profile → **Export…**, then drag the `.json` file into the box below (or paste its contents).
+        A maintainer turns it into a pull request; the automatic checks run there before it's listed.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: Ready or Not
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: How you run it
+      placeholder: Native, CrossOver 26, Whisky, Heroic…
+  - type: textarea
+    id: profile
+    attributes:
+      label: Profile file
+      description: Attach or paste the exported .json.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Key bindings it assumes, game settings, anything that didn't work.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I tested these commands in the game.
+          required: true
+        - label: The profile only presses keys and clicks (no other programs or scripts).
+          required: true

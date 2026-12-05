@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>com.saystroke.app</string>
+    <key>CFBundleName</key><string>Saystroke</string>
+    <key>CFBundleDisplayName</key><string>Saystroke</string>
+    <key>CFBundleExecutable</key><string>Saystroke</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>es</string></array>
+    <key>NSHumanReadableCopyright</key><string>© 2026 vvelc. MIT License.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Saystroke listens to the microphone to recognize your voice commands for games.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Saystroke uses on-device speech recognition to turn your voice commands into keystrokes.</string>
+</dict>
+</plist>

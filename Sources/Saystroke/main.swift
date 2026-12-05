@@ -1,0 +1,144 @@
+import AppKit
+import Combine
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private var statusItem: NSStatusItem!
+    let engine = Engine()
+    private var windows: WindowManager!
+    private var bag: Set<AnyCancellable> = []
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        Log.write("=== Saystroke \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "?") starts (data: \(Store.root.path))")
+        windows = WindowManager(engine: engine)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let menu = NSMenu(); menu.delegate = self
+        statusItem.menu = menu
+        engine.$listening.combineLatest(engine.$gateOpen, engine.$settings)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.updateIcon() }
+            .store(in: &bag)
+        installTestHooks()
+
+        if !engine.settings.onboardingDone || !Engine.allPermissions {
+            windows.showOnboarding()
+        }
+    }
+
+    // MARK: menu bar
+
+    private func updateIcon() {
+        let s = engine.settings
+        let symbol: String
+        if !s.enabled || (!engine.listening && engine.activeProfile != nil) { symbol = "mic.slash" }
+        else if !engine.listening { symbol = "mic" }                       // waiting for a game
+        else if s.listenMode != .always && !engine.gateOpen { symbol = "mic.badge.plus" }
+        else { symbol = "mic.fill" }
+        let img = NSImage(systemSymbolName: symbol, accessibilityDescription: "Saystroke")
+        img?.isTemplate = true
+        statusItem.button?.image = img
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        func info(_ s: String) {
+            let i = NSMenuItem(title: s, action: nil, keyEquivalent: ""); i.isEnabled = false; menu.addItem(i)
+        }
+        func item(_ title: String, _ sel: Selector, key: String = "", on: Bool? = nil) {
+            let i = NSMenuItem(title: title, action: sel, keyEquivalent: key)
+            i.target = self
+            if let on { i.state = on ? .on : .off }
+            menu.addItem(i)
+        }
+        info(engine.status)
+        if !engine.lastHeard.isEmpty { info(String(format: L("Heard: %@"), String(engine.lastHeard.suffix(50)))) }
+        if !engine.lastFired.isEmpty { info(String(format: L("Last command: %@"), engine.lastFired)) }
+
+        if !engine.misses.isEmpty {
+            let sub = NSMenu()
+            let head = NSMenuItem(title: L("Click to add it as another way to say the command"), action: nil, keyEquivalent: "")
+            head.isEnabled = false
+            sub.addItem(head)
+            for (i, m) in engine.misses.enumerated() {
+                let title = m.suggestion.map { "“\(m.text)” → \($0.phrase)?" } ?? "“\(m.text)”"
+                let it = NSMenuItem(title: title, action: m.suggestion == nil ? nil : #selector(addAlias(_:)), keyEquivalent: "")
+                it.target = self; it.tag = i; it.isEnabled = m.suggestion != nil
+                sub.addItem(it)
+            }
+            let parent = NSMenuItem(title: String(format: L("Not understood (%d)"), engine.misses.count), action: nil, keyEquivalent: "")
+            parent.submenu = sub
+            menu.addItem(parent)
+        }
+        menu.addItem(.separator())
+        item(L("Enabled"), #selector(toggleEnabled), on: engine.settings.enabled)
+        let modes = NSMenu()
+        for (i, m) in ListenMode.allCases.enumerated() {
+            let it = NSMenuItem(title: m.label, action: #selector(setMode(_:)), keyEquivalent: "")
+            it.target = self; it.tag = i; it.state = engine.settings.listenMode == m ? .on : .off
+            modes.addItem(it)
+        }
+        let modeItem = NSMenuItem(title: L("Listening mode"), action: nil, keyEquivalent: "")
+        modeItem.submenu = modes
+        menu.addItem(modeItem)
+        item(L("Test mode (act in any app)"), #selector(toggleTest), on: engine.settings.testMode)
+        menu.addItem(.separator())
+        item(L("Profiles…"), #selector(openProfiles), key: ",")
+        item(L("Community profiles…"), #selector(openCatalog))
+        if !Engine.allPermissions { item(L("Finish setup (permissions)…"), #selector(openOnboarding)) }
+        item(L("Open log"), #selector(openLog))
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: L("Quit Saystroke"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    @objc private func addAlias(_ sender: NSMenuItem) {
+        guard sender.tag < engine.misses.count else { return }
+        engine.addAlias(engine.misses[sender.tag])
+    }
+    @objc private func toggleEnabled() { engine.settings.enabled.toggle() }
+    @objc private func toggleTest() { engine.settings.testMode.toggle() }
+    @objc private func setMode(_ sender: NSMenuItem) { engine.settings.listenMode = ListenMode.allCases[sender.tag] }
+    @objc private func openProfiles() { windows.showMain(.profiles) }
+    @objc private func openCatalog() { windows.showMain(.catalog) }
+    @objc private func openOnboarding() { windows.showOnboarding() }
+    @objc private func openLog() { NSWorkspace.shared.open(Log.url) }
+
+    // MARK: test hooks (distributed notifications, used for automated checks)
+
+    private func installTestHooks() {
+        let dnc = DistributedNotificationCenter.default()
+        dnc.addObserver(forName: .init("Saystroke.simulate"), object: nil, queue: .main) { [weak self] n in
+            guard let text = n.object as? String else { return }
+            Log.write("Simulated: \"\(text)\"")
+            self?.engine.simulate(text)
+        }
+        dnc.addObserver(forName: .init("Saystroke.addAlias"), object: nil, queue: .main) { [weak self] n in
+            guard let self, let s = n.object as? String, let i = Int(s), i < self.engine.misses.count else { return }
+            self.engine.addAlias(self.engine.misses[i])
+        }
+        dnc.addObserver(forName: .init("Saystroke.show"), object: nil, queue: .main) { [weak self] n in
+            let what = n.object as? String ?? ""
+            if what.hasPrefix("onboarding-"), let page = Int(what.dropFirst(11)) {
+                self?.windows.showOnboarding(startAt: page); return
+            }
+            switch what {
+            case "onboarding": self?.windows.showOnboarding()
+            case "catalog": self?.windows.showMain(.catalog)
+            case "settings": self?.windows.showMain(.settings)
+            default: self?.windows.showMain(.profiles)
+            }
+        }
+        dnc.addObserver(forName: .init("Saystroke.snapshot"), object: nil, queue: .main) { [weak self] n in
+            guard let path = n.object as? String else { return }
+            self?.windows.snapshot(to: URL(fileURLWithPath: path))
+        }
+        dnc.addObserver(forName: .init("Saystroke.dump"), object: nil, queue: .main) { [weak self] _ in
+            guard let e = self?.engine else { return }
+            Log.write("STATE profile=\(e.activeProfile?.id ?? "-") listening=\(e.listening) gate=\(e.gateOpen) mode=\(e.settings.listenMode.rawValue) status=\(e.status) profiles=\(e.profiles.map(\.id))")
+        }
+    }
+}
+
+let app = NSApplication.shared
+let delegate = AppDelegate()
+app.delegate = delegate
+app.setActivationPolicy(.accessory)
+app.run()

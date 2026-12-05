@@ -1,0 +1,83 @@
+name: Release
+
+# Push a tag like v1.0.1 to build a universal DMG and attach it to that GitHub release.
+# Run it by hand ("Run workflow") to build the DMG as a downloadable artifact without publishing.
+#
+# Notarization runs only when these repository secrets exist (otherwise the DMG is signed ad hoc):
+#   MACOS_CERT_P12        base64 of the "Developer ID Application" certificate exported as .p12
+#   MACOS_CERT_PASSWORD   the .p12 password
+#   APPLE_ID              Apple ID email of the developer account
+#   APPLE_TEAM_ID         team ID of that account
+#   APPLE_APP_PASSWORD    app-specific password for that Apple ID (appleid.apple.com)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    env:
+      HAS_CERT: ${{ secrets.MACOS_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Import Developer ID certificate
+        if: env.HAS_CERT == 'true'
+        env:
+          P12: ${{ secrets.MACOS_CERT_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          KC=$RUNNER_TEMP/build.keychain-db; KP=$(uuidgen)
+          echo "$P12" | base64 --decode > $RUNNER_TEMP/cert.p12
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          security import $RUNNER_TEMP/cert.p12 -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          ID=$(security find-identity -v -p codesigning "$KC" | awk '/Developer ID Application/ {print $2; exit}')
+          echo "SIGN_IDENTITY=$ID" >> $GITHUB_ENV
+          echo "NOTARIZE=1" >> $GITHUB_ENV
+
+      - name: Build app (universal)
+        run: |
+          [ -n "${SIGN_IDENTITY:-}" ] || echo "SIGN_IDENTITY=-" >> $GITHUB_ENV
+          SIGN_IDENTITY=${SIGN_IDENTITY:--} UNIVERSAL=1 ./build.sh
+          lipo -archs build/Saystroke.app/Contents/MacOS/Saystroke
+
+      - name: Build DMG
+        run: |
+          python3 -m venv $RUNNER_TEMP/venv
+          $RUNNER_TEMP/venv/bin/pip install --quiet dmgbuild
+          PYTHON=$RUNNER_TEMP/venv/bin/python ./tools/make_dmg.sh
+          if [ "${NOTARIZE:-0}" = 1 ]; then codesign --force --timestamp --sign "$SIGN_IDENTITY" build/Saystroke-*.dmg; fi
+
+      - name: Notarize
+        if: env.HAS_CERT == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          xcrun notarytool submit build/Saystroke-*.dmg --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_PASSWORD" --wait
+          xcrun stapler staple build/Saystroke-*.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Saystroke-dmg
+          path: build/Saystroke-*.dmg
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=${GITHUB_REF_NAME}
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Saystroke ${TAG#v}" --generate-notes
+          gh release upload "$TAG" build/Saystroke-*.dmg --clobber

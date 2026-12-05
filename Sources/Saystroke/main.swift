@@ -72,9 +72,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: menu bar
 
-    /// The app's waveform, monochrome as macOS expects in the menu bar: slashed = inactive, plain = active.
+    /// The app's waveform, monochrome as macOS expects in the menu bar: slashed = turned off, plain = on.
+    /// (Whether it is hearing right now is in the menu's first line.)
     private func updateIcon() {
-        let active = engine.settings.enabled && engine.listening
+        let active = engine.settings.enabled
         let img = NSImage(systemSymbolName: active ? "waveform" : "waveform.slash", accessibilityDescription: "Saystroke")
             ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: "Saystroke")
         img?.isTemplate = true

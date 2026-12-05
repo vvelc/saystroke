@@ -18,22 +18,65 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] _ in self?.updateIcon() }
             .store(in: &bag)
         installTestHooks()
+        NSApp.mainMenu = buildMainMenu()
 
         if !engine.settings.onboardingDone || !Engine.allPermissions {
             windows.showOnboarding()
         }
     }
 
+    /// Clicking the Dock icon with no window open shows the profiles.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { windows.showMain(.profiles) }
+        return true
+    }
+
+    /// Shown only while a window is open (the app is in the Dock then).
+    private func buildMainMenu() -> NSMenu {
+        let bar = NSMenu()
+        func sub(_ title: String, _ items: [NSMenuItem]) {
+            let top = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            let m = NSMenu(title: title); items.forEach(m.addItem); top.submenu = m; bar.addItem(top)
+        }
+        func it(_ t: String, _ a: Selector?, _ k: String = "", _ mods: NSEvent.ModifierFlags = .command, target: AnyObject? = nil) -> NSMenuItem {
+            let i = NSMenuItem(title: t, action: a, keyEquivalent: k); i.keyEquivalentModifierMask = mods; i.target = target; return i
+        }
+        sub("Saystroke", [
+            it(L("About Saystroke"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            .separator(),
+            it(L("Settings…"), #selector(openSettings), ",", target: self),
+            it(L("Community profiles…"), #selector(openCatalog), target: self),
+            .separator(),
+            it(L("Hide Saystroke"), #selector(NSApplication.hide(_:)), "h"),
+            it(L("Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
+            .separator(),
+            it(L("Quit Saystroke"), #selector(NSApplication.terminate(_:)), "q"),
+        ])
+        sub(L("Edit"), [
+            it(L("Undo"), Selector(("undo:")), "z"),
+            it(L("Redo"), Selector(("redo:")), "z", [.command, .shift]),
+            .separator(),
+            it(L("Cut"), #selector(NSText.cut(_:)), "x"),
+            it(L("Copy"), #selector(NSText.copy(_:)), "c"),
+            it(L("Paste"), #selector(NSText.paste(_:)), "v"),
+            it(L("Select All"), #selector(NSText.selectAll(_:)), "a"),
+        ])
+        let window = [
+            it(L("Close"), #selector(NSWindow.performClose(_:)), "w"),
+            it(L("Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"),
+        ]
+        sub(L("Window"), window)
+        NSApp.windowsMenu = bar.items.last?.submenu
+        return bar
+    }
+
     // MARK: menu bar
 
+    /// The app's waveform, monochrome as macOS expects in the menu bar: slashed = inactive, plain = active.
     private func updateIcon() {
-        let s = engine.settings
-        let symbol: String
-        if !s.enabled || (!engine.listening && engine.activeProfile != nil) { symbol = "mic.slash" }
-        else if !engine.listening { symbol = "mic" }                       // waiting for a game
-        else if s.listenMode != .always && !engine.gateOpen { symbol = "mic.badge.plus" }
-        else { symbol = "mic.fill" }
-        let img = NSImage(systemSymbolName: symbol, accessibilityDescription: "Saystroke")
+        let active = engine.settings.enabled && engine.listening
+        let img = NSImage(systemSymbolName: active ? "waveform" : "waveform.slash", accessibilityDescription: "Saystroke")
+            ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: "Saystroke")
         img?.isTemplate = true
         statusItem.button?.image = img
     }
@@ -98,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func setMode(_ sender: NSMenuItem) { engine.settings.listenMode = ListenMode.allCases[sender.tag] }
     @objc private func openProfiles() { windows.showMain(.profiles) }
     @objc private func openCatalog() { windows.showMain(.catalog) }
+    @objc private func openSettings() { windows.showMain(.settings) }
     @objc private func openOnboarding() { windows.showOnboarding() }
     @objc private func openLog() { NSWorkspace.shared.open(Log.url) }
 

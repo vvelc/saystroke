@@ -35,6 +35,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
             w.setFrameAutosaveName("SaystrokeMain")
             w.contentView = NSHostingView(rootView: MainView(nav: nav).environmentObject(engine))
             w.minSize = NSSize(width: 820, height: 520)
+            w.delegate = self
             w.center()
             main = w
         }
@@ -73,14 +74,21 @@ final class WindowManager: NSObject, NSWindowDelegate {
         }
     }
 
+    /// Like Raycast: a Dock icon (and Cmd-Tab) while a window is open, menu bar only otherwise.
     private func present(_ w: NSWindow) {
+        if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
     }
 
     func windowWillClose(_ notification: Notification) {
-        if (notification.object as? NSWindow) === onboarding {
+        let closing = notification.object as? NSWindow
+        if closing === onboarding {
             engine.refresh()  // permissions may have changed
+        }
+        let others = [main, onboarding].compactMap { $0 }.filter { $0 !== closing && $0.isVisible }
+        if others.isEmpty {
+            DispatchQueue.main.async { NSApp.setActivationPolicy(.accessory) }
         }
     }
 }

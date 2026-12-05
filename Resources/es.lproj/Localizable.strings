@@ -169,3 +169,17 @@
 "too many steps." = "demasiados pasos.";
 "unknown key “%@”." = "tecla desconocida “%@”.";
 "unknown mouse button “%@”." = "botón del mouse desconocido “%@”.";
+"About Saystroke" = "Acerca de Saystroke";
+"Settings…" = "Ajustes…";
+"Hide Saystroke" = "Ocultar Saystroke";
+"Hide Others" = "Ocultar otros";
+"Edit" = "Edición";
+"Undo" = "Deshacer";
+"Redo" = "Rehacer";
+"Cut" = "Cortar";
+"Copy" = "Copiar";
+"Paste" = "Pegar";
+"Select All" = "Seleccionar todo";
+"Window" = "Ventana";
+"Close" = "Cerrar";
+"Minimize" = "Minimizar";

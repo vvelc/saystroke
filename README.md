@@ -66,7 +66,7 @@ Say commands back to back to chain them: “red team stack up”.
 
 ## Share a profile
 
-Right-click your profile in the sidebar → **Share with the community**. It saves the profile file and opens a ready-to-fill GitHub issue; drag the file into it. Or open a pull request that adds `profiles/<game>.json` and runs `python3 tools/build_index.py`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Right-click your profile in the sidebar → **Share with the community**. It saves the profile file and opens a ready-to-fill GitHub issue; drag the file into it. Or open a pull request that adds `profiles/<game>.json` and runs `python3 tools/build_index.py`. See [CONTRIBUTING.md](CONTRIBUTING.md), and [PRODUCT.md](PRODUCT.md) for what Saystroke is for and what comes next.
 
 Every profile is checked automatically (it can only press keys and click, and only in its game) and reviewed before it appears in the app.
 

@@ -242,9 +242,13 @@ final class Engine: ObservableObject {
               p.matches(frontmost) || settings.testMode else { return }
         let text = leftover.joined(separator: " ")
         let sug = matcher.suggest(for: leftover)
+        Log.write("MISS \"\(text)\"" + (sug.map { " → \"\($0.phrase)\"? (\(Int($0.score * 100))%)" } ?? ""))
+        // Listening all the time, a phrase close to no command is almost always the game or a
+        // video talking, not the player: keep it in the log, out of the menu.
+        if settings.listenMode == .always && sug == nil { return }
+        misses.removeAll { $0.text == text && $0.profileID == p.id }
         misses.insert(Miss(text: text, profileID: p.id, suggestion: sug), at: 0)
         if misses.count > 8 { misses.removeLast() }
-        Log.write("MISS \"\(text)\"" + (sug.map { " → \"\($0.phrase)\"? (\(Int($0.score * 100))%)" } ?? ""))
         // With push-to-talk the miss is surely the player: tell them.
         if settings.sounds && settings.listenMode != .always { play("Funk") }
     }

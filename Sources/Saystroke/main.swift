@@ -87,9 +87,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         func info(_ s: String) {
             let i = NSMenuItem(title: s, action: nil, keyEquivalent: ""); i.isEnabled = false; menu.addItem(i)
         }
-        func item(_ title: String, _ sel: Selector, key: String = "", on: Bool? = nil) {
+        // macOS 26+ draws menu icons; every actionable item gets one so the column lines up.
+        func icon(_ i: NSMenuItem, _ symbol: String) {
+            i.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        }
+        func item(_ title: String, _ sel: Selector, _ symbol: String, key: String = "", on: Bool? = nil) {
             let i = NSMenuItem(title: title, action: sel, keyEquivalent: key)
             i.target = self
+            icon(i, symbol)
             if let on { i.state = on ? .on : .off }
             menu.addItem(i)
         }
@@ -109,11 +114,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 sub.addItem(it)
             }
             let parent = NSMenuItem(title: String(format: L("Not understood (%d)"), engine.misses.count), action: nil, keyEquivalent: "")
+            icon(parent, "questionmark.bubble")
             parent.submenu = sub
             menu.addItem(parent)
         }
         menu.addItem(.separator())
-        item(L("Enabled"), #selector(toggleEnabled), on: engine.settings.enabled)
+        item(L("Enabled"), #selector(toggleEnabled), "waveform", on: engine.settings.enabled)
         let modes = NSMenu()
         for (i, m) in ListenMode.allCases.enumerated() {
             let it = NSMenuItem(title: m.label, action: #selector(setMode(_:)), keyEquivalent: "")
@@ -121,17 +127,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             modes.addItem(it)
         }
         let modeItem = NSMenuItem(title: L("Listening mode"), action: nil, keyEquivalent: "")
+        icon(modeItem, "ear")
         modeItem.submenu = modes
         menu.addItem(modeItem)
-        item(L("Test mode (act in any app)"), #selector(toggleTest), on: engine.settings.testMode)
+        item(L("Test mode (act in any app)"), #selector(toggleTest), "testtube.2", on: engine.settings.testMode)
         menu.addItem(.separator())
-        item(L("Profiles…"), #selector(openProfiles))
-        item(L("Community profiles…"), #selector(openCatalog))
-        item(L("Settings…"), #selector(openSettings), key: ",")
-        if !Engine.allPermissions { item(L("Finish setup (permissions)…"), #selector(openOnboarding)) }
-        item(L("Open log"), #selector(openLog))
+        item(L("Profiles…"), #selector(openProfiles), "gamecontroller")
+        item(L("Community profiles…"), #selector(openCatalog), "person.2")
+        item(L("Settings…"), #selector(openSettings), "gearshape", key: ",")
+        if !Engine.allPermissions { item(L("Finish setup (permissions)…"), #selector(openOnboarding), "exclamationmark.triangle") }
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: L("Quit Saystroke"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        item(L("Open log"), #selector(openLog), "doc.text")
+        let quit = NSMenuItem(title: L("Quit Saystroke"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        icon(quit, "power")
+        menu.addItem(quit)
     }
 
     @objc private func addAlias(_ sender: NSMenuItem) {

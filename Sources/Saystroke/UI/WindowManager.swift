@@ -36,6 +36,8 @@ final class WindowManager: NSObject, NSWindowDelegate {
             w.contentView = NSHostingView(rootView: MainView(nav: nav).environmentObject(engine))
             w.minSize = NSSize(width: 820, height: 520)
             w.delegate = self
+            // A menu bar app's windows otherwise float over whatever full-screen app is in front.
+            w.collectionBehavior = [.managed, .participatesInCycle, .fullScreenPrimary]
             w.center()
             main = w
         }
@@ -51,6 +53,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
             w.isMovableByWindowBackground = true
+            w.collectionBehavior = [.managed, .participatesInCycle, .fullScreenNone]
             w.isReleasedWhenClosed = false
             w.delegate = self
             w.contentView = NSHostingView(rootView: OnboardingView(onFinish: { [weak self] in

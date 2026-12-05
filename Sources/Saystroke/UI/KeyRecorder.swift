@@ -19,7 +19,7 @@ struct KeyRecorder: View {
                     .padding(.vertical, 2)
             }
             .buttonStyle(.bordered)
-            .tint(recording ? .accentColor : nil)
+            .tint(recording ? .brand : nil)
             .help(L("Click, then press the key"))
 
             Menu {
@@ -38,6 +38,7 @@ struct KeyRecorder: View {
                 }
             } label: { Image(systemName: "chevron.down") }
             .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
             .fixedSize()
         }
         .onDisappear(perform: stop)

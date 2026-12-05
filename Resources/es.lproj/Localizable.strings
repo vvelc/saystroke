@@ -183,3 +183,5 @@
 "Window" = "Ventana";
 "Close" = "Cerrar";
 "Minimize" = "Minimizar";
+"Version %@" = "Versión %@";
+"Allowed" = "Permitido";

@@ -10,27 +10,32 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section(L("Listening")) {
-                Picker(L("Mode"), selection: $engine.settings.listenMode) {
+                Picker(selection: $engine.settings.listenMode) {
                     ForEach(ListenMode.allCases) { Text($0.label).tag($0) }
+                } label: {
+                    Text(L("Mode"))
+                    Text(modeHelp)
                 }
                 .pickerStyle(.segmented)
-                Text(modeHelp).font(.caption).foregroundStyle(.secondary)
                 if engine.settings.listenMode != .always {
-                    LabeledContent(L("Talk key")) {
+                    LabeledContent {
                         KeyRecorder(value: $engine.settings.pushToTalkKey, allowMouse: true)
+                    } label: {
+                        Text(L("Talk key"))
+                        Text(L("The key still reaches the game, so pick one the game doesn't use (F13, or a spare mouse button)."))
                     }
-                    Text(L("The key still reaches the game, so pick one the game doesn't use (F13, or a spare mouse button)."))
-                        .font(.caption).foregroundStyle(.secondary)
                 }
-                Toggle(L("Sounds"), isOn: $engine.settings.sounds)
-                Text(L("A soft pop when a command runs. With a talk key, a different sound when it didn't understand you."))
-                    .font(.caption).foregroundStyle(.secondary)
+                Toggle(isOn: $engine.settings.sounds) {
+                    Text(L("Sounds"))
+                    Text(L("A soft pop when a command runs. With a talk key, a different sound when it didn't understand you."))
+                }
             }
 
             Section(L("Game audio")) {
-                Toggle(L("Ignore sound from the speakers (echo cancellation)"), isOn: $engine.settings.echoCancellation)
-                Text(L("Stops characters in the game from triggering commands when you play without headphones. Uses Apple's voice processing; turn it off if it doesn't hear you well."))
-                    .font(.caption).foregroundStyle(.secondary)
+                Toggle(isOn: $engine.settings.echoCancellation) {
+                    Text(L("Ignore sound from the speakers (echo cancellation)"))
+                    Text(L("Stops characters in the game from triggering commands when you play without headphones. Uses Apple's voice processing; turn it off if it doesn't hear you well."))
+                }
             }
 
             Section(L("General")) {
@@ -49,16 +54,29 @@ struct SettingsView: View {
             }
 
             Section(L("Permissions")) {
-                PermissionRow(title: L("Microphone"), granted: Engine.micGranted, tick: tick)
-                PermissionRow(title: L("Speech recognition"), granted: Engine.speechGranted, tick: tick)
-                PermissionRow(title: L("Accessibility (to press keys)"), granted: Engine.accessibilityGranted, tick: tick)
+                PermissionRow(title: L("Microphone"), symbol: "mic.fill", granted: Engine.micGranted, tick: tick)
+                PermissionRow(title: L("Speech recognition"), symbol: "waveform", granted: Engine.speechGranted, tick: tick)
+                PermissionRow(title: L("Accessibility (to press keys)"), symbol: "keyboard.fill", granted: Engine.accessibilityGranted, tick: tick)
             }
 
             Section {
-                LabeledContent("Saystroke", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-                Link(L("Source code and help on GitHub"), destination: URL(string: Sharing.repo)!)
+                HStack(spacing: 14) {
+                    AppGlyph(size: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Saystroke").font(.headline)
+                        Text(String(format: L("Version %@"), Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Link(destination: URL(string: Sharing.repo)!) {
+                        Label(L("Source code and help on GitHub"), systemImage: "arrow.up.right")
+                    }
+                }
+                .padding(.vertical, 4)
+            } footer: {
                 Text(L("Speech is recognized on this Mac; nothing is sent anywhere. Not affiliated with VoiceAttack."))
                     .font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
         }
         .formStyle(.grouped)
@@ -76,18 +94,24 @@ struct SettingsView: View {
 
 struct PermissionRow: View {
     let title: String
+    let symbol: String
     let granted: Bool
     let tick: Int
     var body: some View {
-        HStack {
-            Image(systemName: granted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                .foregroundStyle(granted ? .green : .orange)
-            Text(title)
-            Spacer()
-            if !granted {
+        LabeledContent {
+            if granted {
+                Label(L("Allowed"), systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            } else {
                 Button(L("Fix…")) {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy")!)
                 }
+            }
+        } label: {
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(granted ? Color.secondary : Color.orange)
             }
         }
     }

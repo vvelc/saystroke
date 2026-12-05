@@ -121,7 +121,7 @@ struct CatalogCard: View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Image(systemName: "gamecontroller.fill").font(.title2).foregroundStyle(.tint)
+                    GameTile(name: entry.name, size: 40)
                     Spacer()
                     if installed {
                         Label(L("Installed"), systemImage: "checkmark.circle.fill")

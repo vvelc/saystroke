@@ -18,7 +18,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color.accentColor.opacity(0.22), Color.clear, Color.purple.opacity(0.12)],
+            LinearGradient(colors: [Color.brand.opacity(0.20), Color.clear, Color(red: 0.85, green: 0.16, blue: 0.36).opacity(0.10)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
             VStack(spacing: 0) {
@@ -51,6 +51,7 @@ struct OnboardingView: View {
             }
         }
         .frame(width: 620, height: 500)
+        .tint(.brand)
         .onReceive(timer) { _ in
             mic = Engine.micGranted; speech = Engine.speechGranted; ax = Engine.accessibilityGranted
         }
@@ -121,7 +122,7 @@ struct OnboardingView: View {
     private var progress: some View {
         HStack(spacing: 7) {
             ForEach(Page.allCases, id: \.self) { p in
-                Capsule().fill(p.rawValue <= page.rawValue ? Color.accentColor : Color.secondary.opacity(0.25))
+                Capsule().fill(p.rawValue <= page.rawValue ? Color.brand : Color.secondary.opacity(0.25))
                     .frame(width: p == page ? 22 : 7, height: 7)
             }
         }
@@ -267,7 +268,7 @@ struct ModeCard: View {
         Button(action: pick) {
             HStack(spacing: 12) {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .font(.title3).foregroundStyle(selected ? Color.accentColor : .secondary)
+                    .font(.title3).foregroundStyle(selected ? Color.brand : .secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(mode.label).font(.headline)
                     Text(detail).font(.caption).foregroundStyle(.secondary)
@@ -276,7 +277,7 @@ struct ModeCard: View {
             }
             .padding(12)
             .background(.background.opacity(selected ? 0.8 : 0.4), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(selected ? Color.brand : .clear, lineWidth: 1.5))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)

@@ -18,7 +18,7 @@ struct MainView: View {
                     }
                 }
                 Section {
-                    Label(L("Community"), systemImage: "person.3").tag(MainSection.catalog)
+                    Label(L("Community"), systemImage: "person.2").tag(MainSection.catalog)
                     Label(L("Settings"), systemImage: "gearshape").tag(MainSection.settings)
                 }
             }
@@ -39,6 +39,7 @@ struct MainView: View {
                 .padding(10)
             }
         } detail: {
+            Group {
             switch nav.selection {
             case .profile(let id):
                 if let p = engine.profiles.first(where: { $0.id == id }) {
@@ -52,6 +53,8 @@ struct MainView: View {
                 ContentUnavailableView(L("Pick a profile"), systemImage: "gamecontroller",
                                        description: Text(L("Each game gets its own profile with its voice commands.")))
             }
+            }
+            .navigationTitle(title)
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             if case .success(let url) = result,
@@ -64,6 +67,15 @@ struct MainView: View {
                 importPreview = nil
                 if let installed { nav.selection = .profile(installed.id) }
             }
+        }
+    }
+
+    private var title: String {
+        switch nav.selection {
+        case .profile(let id): return engine.profiles.first { $0.id == id }?.name ?? "Saystroke"
+        case .catalog: return L("Community")
+        case .settings: return L("Settings")
+        default: return "Saystroke"
         }
     }
 
@@ -97,8 +109,8 @@ struct ProfileRow: View {
     let profile: Profile
     let active: Bool
     var body: some View {
-        HStack {
-            Image(systemName: "gamecontroller.fill").foregroundStyle(.secondary)
+        HStack(spacing: 9) {
+            GameTile(name: profile.name, size: 26)
             VStack(alignment: .leading, spacing: 1) {
                 Text(profile.name)
                 Text(String(format: L("%d commands"), profile.activeCommands.count))

@@ -80,7 +80,7 @@ profile = {
     "id": "ready-or-not",
     "name": "Ready or Not",
     "author": "vvelc",
-    "description": "SWAT team orders: teams, stack up, breach and clear, deploy, restrain. Menu numbers from the AVCS4 reference; the Open… submenu is assumed.",
+    "description": "SWAT orders for your AI team: pick a team, stack up, breach and clear, deploy gear, restrain. Uses the default key bindings.",
     "appMatch": ["readyornot"],
     "locale": "en-US",
     "cooldownMs": 1200,

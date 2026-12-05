@@ -12,7 +12,7 @@ struct ProfileEditor: View {
         Form {
             Section {
                 TextField(L("Name"), text: $profile.name)
-                LabeledContent(L("Game")) {
+                LabeledContent {
                     HStack {
                         TextField("", text: appMatchText, prompt: Text("readyornot, eldenring"))
                             .labelsHidden()
@@ -20,9 +20,10 @@ struct ProfileEditor: View {
                             if !profile.appMatch.contains(name) { profile.appMatch.append(name) }
                         }
                     }
+                } label: {
+                    Text(L("Game"))
+                    Text(L("Saystroke uses this profile when the app in front has one of these words in its name. CrossOver games show up as their .exe name."))
                 }
-                Text(L("Saystroke uses this profile when the app in front has one of these words in its name. CrossOver games show up as their .exe name."))
-                    .font(.caption).foregroundStyle(.secondary)
                 Picker(L("Language"), selection: localeBinding) {
                     ForEach(Locales.all, id: \.self) { id in Text(Locales.name(id)).tag(id) }
                 }
@@ -33,14 +34,22 @@ struct ProfileEditor: View {
                     LabeledContent(L("Key hold time"), value: "\(profile.hold) ms")
                 }
             } header: {
-                HStack {
-                    Text(profile.name).font(.title2.weight(.semibold))
-                    if engine.activeProfile?.id == profile.id {
-                        Text(L("Active")).font(.caption.weight(.semibold))
-                            .padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(.green.opacity(0.2), in: Capsule())
+                HStack(spacing: 14) {
+                    GameTile(name: profile.name, size: 48)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 8) {
+                            Text(profile.name).font(.title2.weight(.semibold)).foregroundStyle(.primary)
+                            if engine.activeProfile?.id == profile.id {
+                                Label(L("Active"), systemImage: "circle.fill")
+                                    .labelStyle(ActiveBadgeStyle())
+                            }
+                        }
+                        Text("\(String(format: L("%d commands"), profile.activeCommands.count)) · \(Locales.name(profile.localeID))")
+                            .font(.callout).foregroundStyle(.secondary)
                     }
                 }
+                .padding(.bottom, 8)
+                .textCase(nil)
             }
 
             let problems = Validation.problems(in: profile)
@@ -195,5 +204,17 @@ enum Locales {
 
     static func name(_ id: String) -> String {
         Locale.current.localizedString(forIdentifier: id) ?? id
+    }
+}
+
+/// Small green "Active" capsule next to a profile's name.
+struct ActiveBadgeStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon.font(.system(size: 6)).foregroundStyle(.green)
+            configuration.title.font(.caption.weight(.semibold)).foregroundStyle(.green)
+        }
+        .padding(.horizontal, 7).padding(.vertical, 2)
+        .background(.green.opacity(0.14), in: Capsule())
     }
 }

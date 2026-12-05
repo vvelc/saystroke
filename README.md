@@ -29,7 +29,7 @@ Included: a 38-command profile for **Ready or Not** (teams, stack up, breach and
    - **Accessibility**, so it can press keys and click in the game. macOS needs this for any app that sends keystrokes.
 3. Open your game and talk. The menu bar icon shows when it's listening.
 
-Requires macOS 14 or later on Apple silicon (build from source for Intel).
+Requires macOS 14 or later. The download is a universal app (Apple silicon and Intel); it has been tested on Apple silicon.
 
 ### Build from source
 

@@ -40,3 +40,7 @@ Strings shown in the app go through `L("…")` or SwiftUI literals; add the Span
 ### Test hooks
 
 For automated checks the app listens to distributed notifications: `Saystroke.simulate` (object: a phrase, as if heard), `Saystroke.show` (`profiles`, `catalog`, `settings`, `onboarding`), `Saystroke.dump` (writes the state to the log) and `Saystroke.snapshot` (object: a folder; saves PNGs of the open windows). Launch with `--data <folder>` to use a separate profiles and settings folder.
+
+## Releasing
+
+Bump `CFBundleShortVersionString` in `Resources/Info.plist`, then push a tag (`git tag v1.0.1 && git push origin v1.0.1`). The Release workflow builds a universal DMG and attaches it to that release. It is signed ad hoc unless the Developer ID secrets listed in `.github/workflows/release.yml` are set, in which case it is also notarized.

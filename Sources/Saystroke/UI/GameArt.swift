@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Cover art for a game, found on Steam by the profile's name (like Heroic does) and cached on disk.
+/// Cover art for a profile: the icon of an installed Mac app with that name, or else the cover of
+/// the Steam game with exactly that name (like Heroic does), cached on disk.
 /// Only the game's name is sent. Nothing is bundled, so no artwork is redistributed.
 @MainActor
 final class GameArt {
@@ -27,6 +28,8 @@ final class GameArt {
     }
 
     private func load(name: String, key: String) async -> NSImage? {
+        // A profile for a Mac app (Safari, Blender, a native game) gets that app's own icon.
+        if let icon = Self.installedAppIcon(key: key) { return icon }
         let file = dir.appendingPathComponent(key.replacingOccurrences(of: " ", with: "-") + ".jpg")
         let miss = file.appendingPathExtension("none")
         if let img = NSImage(contentsOf: file) { return img }
@@ -54,9 +57,8 @@ final class GameArt {
         return nil
     }
 
-    /// Steam's public store search. An exact name match wins; otherwise only the top result, and only
-    /// if one name starts with the other ("Ready or Not" / "Ready or Not: Supporter Edition").
-    /// A wrong cover is worse than the monogram, so anything looser is a miss.
+    /// Steam's public store search, exact name only: "Safari" must not become "Safari-TV".
+    /// A wrong cover is worse than the monogram.
     private static func steamID(for name: String, key: String) async -> Int? {
         var c = URLComponents(string: "https://store.steampowered.com/api/storesearch/")!
         c.queryItems = [.init(name: "term", value: name), .init(name: "l", value: "english"), .init(name: "cc", value: "US")]
@@ -64,11 +66,27 @@ final class GameArt {
         guard let url = c.url,
               let (data, _) = try? await URLSession.shared.data(from: url),
               let r = try? JSONDecoder().decode(Result.self, from: data) else { return nil }
-        let apps = r.items.filter { ($0.type ?? "app") == "app" }
-        if let exact = apps.first(where: { normalize($0.name) == key }) { return exact.id }
-        guard let top = apps.first, key.count >= 4 else { return nil }
-        let n = normalize(top.name)
-        return n.hasPrefix(key) || key.hasPrefix(n) ? top.id : nil
+        return r.items.first { ($0.type ?? "app") == "app" && normalize($0.name) == key }?.id
+    }
+
+    /// An installed app whose name is the profile's name, in the usual app folders and one level of
+    /// subfolders ("Adobe Photoshop 2025/Adobe Photoshop 2025.app").
+    private static func installedAppIcon(key: String) -> NSImage? {
+        let fm = FileManager.default
+        let roots = ["/Applications", "/System/Applications", "/System/Applications/Utilities",
+                     fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path]
+        func apps(in dir: String) -> [String] {
+            ((try? fm.contentsOfDirectory(atPath: dir)) ?? []).map { (dir as NSString).appendingPathComponent($0) }
+        }
+        for root in roots {
+            for path in apps(in: root) {
+                let candidates = path.hasSuffix(".app") ? [path] : apps(in: path).filter { $0.hasSuffix(".app") }
+                for app in candidates where normalize(((app as NSString).lastPathComponent as NSString).deletingPathExtension) == key {
+                    return NSWorkspace.shared.icon(forFile: app)
+                }
+            }
+        }
+        return nil
     }
 
     static func normalize(_ s: String) -> String {

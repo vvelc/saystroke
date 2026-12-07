@@ -6,16 +6,34 @@ extension Color {
 }
 
 /// A game's monogram tile ("RN" for Ready or Not), colored from its name so each game keeps its color.
+/// When Steam has the game (found by name), its cover art replaces the monogram.
 struct GameTile: View {
     let name: String
     var size: CGFloat = 28
+    @Environment(\.gameArtEnabled) private var artEnabled
+    @State private var art: NSImage?
 
     var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+        shape
             .fill(LinearGradient(colors: [hue(0.0), hue(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing))
-            .overlay(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).strokeBorder(.white.opacity(0.18), lineWidth: 0.5))
             .overlay(Text(monogram).font(.system(size: size * 0.4, weight: .bold, design: .rounded)).foregroundStyle(.white))
+            .overlay {
+                if let art, artEnabled {
+                    // Portrait cover, top-aligned: the square shows the key art, not the logo at the bottom.
+                    Color.clear.overlay(alignment: .top) {
+                        Image(nsImage: art).resizable().interpolation(.high).aspectRatio(contentMode: .fill)
+                    }
+                    .clipShape(shape)
+                    .transition(.opacity)
+                }
+            }
+            .overlay(shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.5))
             .frame(width: size, height: size)
+            .animation(.easeOut(duration: 0.25), value: art != nil)
+            .task(id: artEnabled ? name : "") {
+                art = artEnabled ? await GameArt.shared.image(for: name) : nil
+            }
             .shadow(color: .black.opacity(0.18), radius: size * 0.08, y: size * 0.04)
             .accessibilityHidden(true)
     }

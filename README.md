@@ -74,7 +74,7 @@ Every profile is checked automatically (it can only press keys and click, and on
 
 ## Privacy
 
-Saystroke has no account, no analytics and no server. Speech is recognized on your Mac. The only network request is downloading the community catalog from this repository when you open it.
+Saystroke has no account, no analytics and no server. Speech is recognized on your Mac. It makes only two kinds of network request: downloading the community catalog from this repository when you open it, and looking up each profile's cover art on Steam by the game's name (you can turn that off in Settings). Covers are cached on your Mac.
 
 ## Not affiliated
 

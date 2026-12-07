@@ -185,3 +185,5 @@
 "Minimize" = "Minimizar";
 "Version %@" = "Versión %@";
 "Allowed" = "Permitido";
+"Game artwork from Steam" = "Portadas de los juegos desde Steam";
+"Finds each profile's cover by the game's name. Only the name is sent to Steam." = "Busca la portada de cada perfil por el nombre del juego. Solo se envía el nombre a Steam.";

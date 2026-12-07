@@ -144,6 +144,8 @@ struct AppSettings: Codable, Equatable {
     var testMode = false
     var restartSeconds = 50
     var onboardingDone = false
+    /// Look up each profile's cover art on Steam by its name.
+    var gameArt = true
     var catalogURL = "https://raw.githubusercontent.com/vvelc/saystroke/main/profiles/index.json"
 
     init() {}
@@ -159,6 +161,7 @@ struct AppSettings: Codable, Equatable {
         testMode = try c.decodeIfPresent(Bool.self, forKey: .testMode) ?? def.testMode
         restartSeconds = try c.decodeIfPresent(Int.self, forKey: .restartSeconds) ?? def.restartSeconds
         onboardingDone = try c.decodeIfPresent(Bool.self, forKey: .onboardingDone) ?? def.onboardingDone
+        gameArt = try c.decodeIfPresent(Bool.self, forKey: .gameArt) ?? def.gameArt
         catalogURL = try c.decodeIfPresent(String.self, forKey: .catalogURL) ?? def.catalogURL
     }
 }

@@ -56,6 +56,7 @@ struct MainView: View {
             }
             .navigationTitle(title)
         }
+        .environment(\.gameArtEnabled, engine.settings.gameArt)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             if case .success(let url) = result,
                let data = try? Data(contentsOf: url), let p = try? Store.decodeProfile(data) {

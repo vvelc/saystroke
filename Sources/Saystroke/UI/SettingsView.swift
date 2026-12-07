@@ -44,6 +44,10 @@ struct SettingsView: View {
                         do { on ? try SMAppService.mainApp.register() : try SMAppService.mainApp.unregister() }
                         catch { Log.write("Login item: \(error)"); loginItem = !on }
                     }
+                Toggle(isOn: $engine.settings.gameArt) {
+                    Text(L("Game artwork from Steam"))
+                    Text(L("Finds each profile's cover by the game's name. Only the name is sent to Steam."))
+                }
                 Toggle(L("Test mode (act in any app)"), isOn: $engine.settings.testMode)
                 LabeledContent(L("Profiles folder")) {
                     Button(L("Show in Finder")) { NSWorkspace.shared.open(Store.profilesDir) }
